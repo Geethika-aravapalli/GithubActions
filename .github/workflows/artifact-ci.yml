@@ -1,107 +1,123 @@
+
 name: Artifact CI
 
 on:
-    workflow_dispatch:
-        inputs:
-            app_name:
-                description: 'Name of the application'
-                required: true
-                default: 'Zomato'
-                type: string
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Name of the application"
+        required: true
+        default: "Zomato"
+        type: string
 
 permissions:
-    contents: read
+  contents: read
 
 jobs:
-    build:
-      name: Build Application
-      uses: ./.github/workflows/reusable-build.yml
-      with:
-        app_name: ${{ inputs.app_name }}
-      permissions:
-        contents: read
 
-    test:
-        name: Test application
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout code
-              uses: actions/checkout@v4
+  build:
+    name: Build Application
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      app_name: ${{ inputs.app_name }}
+    permissions:
+      contents: read
 
-            - name: Test the application
-              run: echo "Running tests..."
+  test:
+    name: Test Application
+    runs-on: ubuntu-latest
 
-    security-scan:
-        name: Security Scan
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout code
-              uses: actions/checkout@v4
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-            - name: Run security scan
-              run: echo "Running security scan..."
+      - name: Test Application
+        run: echo "Running tests..."
 
-    deploy:
-        name: Deploy application
-        runs-on: ubuntu-latest
-        needs:
-            - build
-            - test
-            - security-scan
+  security_scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
 
-        steps:
-            - name: Checkout code
-              uses: actions/checkout@v4
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-            - name: Download Artifact
-              uses: actions/download-artifact@v4
-              with:
-                name: ${{ needs.build.outputs.artifact_name }}
-                path: ./deployment
+      - name: Run Security Scan
+        run: echo "Running security scan..."
 
-            - name: Verify Artifact
-              run: |
-                ls -la ./deployment/
-                test -f ./deployment/sample.txt
+  deploy:
+    name: Deploy Application
+    runs-on: ubuntu-latest
 
-            - name: Deploy the application
-              env: 
-                APP_NAME: ${{ inputs.app_name }}
-              run: |
-                echo "Deploying $APP_NAME..."
-                echo "Deployment completed successfully."
+    needs:
+      - build
+      - test
+      - security_scan
 
-    notify_failure:
-        name: Notify Build Result
-        needs:
-          - build
-          - test
-          - security-scan
-          - deploy
-            
-        uses: ./.github/workflows/reusable-notify.yml
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
         with:
-            app_name: ${{ inputs.app_name }}
-            build_result: ${{ needs.build.result }}
-            test_result: ${{ needs.test.result }}
-            security_scan_result: ${{ needs.security-scan.result }}
-            deploy_result: ${{ needs.deploy.result }}
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: ./deployment
 
-    cleanup:
-        name: Cleanup Artifacts
-        needs:
-            - build
-            - test
-            - security-scan
-            - deploy
+      - name: Verify Artifact
+        run: |
+          ls -la ./deployment/
+          test -f ./deployment/sample.txt
 
-        if: always()  # Ensure this job runs regardless of previous job results
-        uses: ./.github/workflows/reusable-cleanup.yml
-        with:
-          artifact_name: ${{ needs.build.outputs.artifact_name }}
-        permissions:
-          actions: write  # Required for deleting artifacts
+      - name: Deploy Application
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+        run: |
+          echo "Deploying $APP_NAME..."
+          echo "Deployment completed successfully."
 
-        secrets:
-            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Required for authentication to delete artifacts
-        
+  notify_failure:
+    name: Notify Build Result
+
+    needs:
+      - build
+      - test
+      - security_scan
+      - deploy
+
+    if: ${{ failure() }}
+
+    uses: ./.github/workflows/reusable-notify.yml
+
+    with:
+      app_name: ${{ inputs.app_name }}
+      build_result: ${{ needs.build.result }}
+      test_result: ${{ needs.test.result }}
+      security_scan_result: ${{ needs.security_scan.result }}
+      deploy_result: ${{ needs.deploy.result }}
+
+  cleanup:
+    name: Cleanup Artifacts
+
+    needs:
+      - build
+      - test
+      - security_scan
+      - deploy
+      - notify_failure
+
+    if: ${{ always() }}
+
+    uses: ./.github/workflows/reusable-cleanup.yml
+
+    with:
+      artifact_name: ${{ needs.build.outputs.artifact_name }}
+
+    permissions:
+      actions: write
+
+    secrets:
+      github_token: ${{ secrets.GITHUB_TOKEN }}
