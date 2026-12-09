@@ -1,0 +1,93 @@
+name: Enterprise CI pipeline
+
+on: 
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    
+env:
+    APP_NAME: Zomato
+    ENVIRONMENT: dev
+
+jobs:
+    information:
+        name: Display Information
+        runs-on: ubuntu-latest
+
+        steps:
+           - name: Display GitHub Context
+             run: |
+                echo "Application: $APP_NAME"
+                echo "Environment: $ENVIRONMENT"
+                echo "Repository: ${{ github.repository }}"
+                echo "Workflow: ${{ github.workflow }}"
+                echo "Event Name: ${{ github.event_name }}"
+                echo "Actor: ${{ github.actor }}"
+                echo "SHA: ${{ github.sha }}"
+                echo "Ref: ${{ github.ref }}"
+
+    build:
+        name: Build Application
+        runs-on: ubuntu-latest
+
+        outputs:
+            image_tag: ${{ steps.version.outputs.tag }}
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Generate image tag
+              id: version
+              run: |
+                echo "tag=v1.0.0" >> $GITHUB_OUTPUT
+
+            - name: Build App
+              run: echo "Build the application..."
+
+    test:
+        name: Test Application
+        runs-on: ubuntu-latest              
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Run Tests
+              run: echo "Ran tests..."
+
+    security-scan:
+        name: Security Scan
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Run Security Scan
+              run: echo "Ran security scan..."
+
+    deploy:
+        name: Deploy Application
+        runs-on: ubuntu-latest
+
+        needs: 
+            - build
+            - test
+            - security-scan
+
+        steps:
+            - name: deploy application
+              run: echo "Deployed the application..."
+
+            - name: Display Image Tag
+              run: |
+                echo "Application: $APP_NAME"
+                echo "Environment: $ENVIRONMENT"
+                echo "Image Tag: ${{ needs.build.outputs.image_tag }}"
+
+    
+
+    
+

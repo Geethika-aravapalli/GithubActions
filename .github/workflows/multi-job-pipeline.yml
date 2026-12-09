@@ -1,0 +1,44 @@
+name: Multi Job CI pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+
+    build:
+        name: Build Application
+        runs-on: ubuntu-latest
+
+        steps:
+          - name: Checkout code
+            uses: actions/checkout@v4
+
+          - name: Build
+            run: echo "Build the application..."
+        
+    test:
+        name: Test Application
+        runs-on: ubuntu-latest
+
+        steps:
+          - name: Checkout code
+            uses: actions/checkout@v4
+
+          - name: Run Tests
+            run: echo "Ran tests..."
+
+    deploy:
+        name: Deploy Application
+        runs-on: ubuntu-latest
+
+        needs: 
+            - build
+            - test
+
+        steps:
+          - name: deploy application
+            run: echo "Deployed the application..."
+
+            
