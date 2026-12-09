@@ -1,0 +1,51 @@
+name: Reusable Build Workflow
+on:
+  workflow_call:
+    inputs:
+        app_name:
+            description: 'Name of the application'
+            required: true
+            type: string
+    
+        build_result:
+            required: true
+            type: string
+
+        test_result:
+            required: true
+            type: string
+
+        security_scan_result:
+            required: true
+            type: string
+
+        deploy_result:
+            required: true
+            type: string
+
+jobs:
+    notify:
+        name: Notify Build Result
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Notify Build Result
+              env:
+                APP_NAME: ${{ inputs.app_name }}
+                BUILD_RESULT: ${{ inputs.build_result }}
+                TEST_RESULT: ${{ inputs.test_result }}
+                SECURITY_SCAN_RESULT: ${{ inputs.security_scan_result }}
+                DEPLOY_RESULT: ${{ inputs.deploy_result }}
+
+              run: |
+                echo "::pipeline failed for $APP_NAME"
+
+                echo "Application: $APP_NAME"
+                echo "Build Result: $BUILD_RESULT"
+                echo "Test Result: $TEST_RESULT"
+                echo "Security Scan Result: $SECURITY_SCAN_RESULT"
+                echo "Deploy Result: $DEPLOY_RESULT"
+
+                echo "Failure Notification workflow executed successfully."
+
+            
