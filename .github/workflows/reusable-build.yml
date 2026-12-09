@@ -29,12 +29,27 @@ jobs:
               id: meta
               env:
                 APP_NAME: ${{ inputs.app_name }}
+              shell: bash
               run: |
-                if [[ ! "$APP_NAME" =~ ^[a-zA-Z0-9._-]+$ ]]; then
-                  echo "Invalid application name."
+                echo "Validating application name..."
+                printf 'Application name received: <%s>\n' "$APP_NAME"
+
+                APP_NAME_REGEX='^[a-zA-Z0-9._-]+$'
+
+                if [[ -z "$APP_NAME" ]]; then
+                  echo "Application name cannot be empty."
                   exit 1
                 fi
-                echo "artifact_name=${APP_NAME}-build" >> "$GITHUB_OUTPUT"
+
+                if [[ ! "$APP_NAME" =~ $APP_NAME_REGEX ]]; then
+                  echo "Invalid application name: $APP_NAME"
+                  echo "Allowed characters: letters, numbers, dot, underscore and hyphen."
+                  exit 1
+                fi
+
+                  echo "Application name validation successful."
+
+                  echo "artifact_name=${APP_NAME}-build" >> "$GITHUB_OUTPUT"
 
             - name: Build the application
               env:
