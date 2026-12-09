@@ -22,7 +22,7 @@ jobs:
     name: Build Application
     uses: ./.github/workflows/reusable-build.yml
     with:
-      app_name: ${{ inputs.app_name }}
+      app_name: Zomato
     permissions:
       contents: read
 
