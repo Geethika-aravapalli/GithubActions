@@ -1,0 +1,29 @@
+name: Environment Deployment Demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+
+    environment:
+      name: production
+
+    steps:
+      - name: Deploy Application
+        env:
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+
+        run: |
+          if [[ -z "$API_TOKEN" ]]; then
+            echo "Production API token is missing."
+            exit 1
+          fi
+
+          echo "Production secret retrieved."
+          echo "Deployment simulation successful."
