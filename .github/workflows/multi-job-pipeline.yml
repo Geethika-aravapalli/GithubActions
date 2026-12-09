@@ -3,7 +3,7 @@ name: Multi Job CI pipeline
 on:
   push:
     branches:
-      - main
+      - master
 
 jobs:
 

@@ -22,7 +22,7 @@ jobs:
     name: Build Application
     uses: ./.github/workflows/reusable-build.yml
     with:
-      app_name: Zomato
+      app_name: ${{ inputs.app_name || 'Zomato' }}
     permissions:
       contents: read
 
@@ -74,7 +74,7 @@ jobs:
 
       - name: Deploy Application
         env:
-          APP_NAME: ${{ inputs.app_name }}
+          APP_NAME: ${{ inputs.app_name || 'Zomato' }}
         run: |
           echo "Deploying $APP_NAME..."
           echo "Deployment completed successfully."
