@@ -10,7 +10,7 @@ on:
         type: string
 
     secrets:
-      github_token:
+      cleanup_token:
         required: true
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
         env:
           ARTIFACT_NAME: ${{ inputs.artifact_name }}
         with:
-          github-token: ${{ secrets.github_token }}
+          github-token: ${{ secrets.cleanup_token }}
 
           script: |
             const artifactName = process.env.ARTIFACT_NAME;

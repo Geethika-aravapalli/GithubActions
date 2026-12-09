@@ -120,4 +120,4 @@ jobs:
       actions: write
 
     secrets:
-      github_token: ${{ secrets.GITHUB_TOKEN }}
+      cleanup_token: ${{ secrets.GITHUB_TOKEN }}
