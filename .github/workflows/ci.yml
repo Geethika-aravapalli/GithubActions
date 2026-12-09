@@ -1,0 +1,31 @@
+name: My First GitHub Actions Workflow
+
+# When should this workflow execute
+on:
+  push:
+    branches:
+      - main
+
+# Jobs to execute
+jobs:
+  first-job: 
+
+    # Machine where the job runs
+    runs-on: ubuntu-latest
+
+    #Individual tasks
+    steps:
+      - name: Display Welcome message
+        run: echo "Hello! My First GitHub Actions Workflow"
+      
+      - name: Display Current user
+        run: whoami
+
+      - name: Display Working Directory
+        run: pwd
+
+      - name: Display files
+        run: ls -la
+
+
+
