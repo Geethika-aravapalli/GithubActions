@@ -1,0 +1,27 @@
+
+name: GitHub Token Demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  token-demo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Verify GitHub API Access
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Checking repository access..."
+
+          gh api repos/${GITHUB_REPOSITORY} \
+            --jq '.full_name'
+
+          echo "GitHub authentication successful."
